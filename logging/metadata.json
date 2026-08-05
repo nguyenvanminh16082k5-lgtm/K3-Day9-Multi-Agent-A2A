@@ -1,7 +1,7 @@
 {
-  "model": "gemini-2.5-flash",
+  "model": "gpt-4o-mini",
   "parameter_size": "<=10B",
-  "framework": "Custom-MultiAgent-A2A",
+  "framework": "Custom-MultiAgent-Heterogeneous-A2A",
   "runtime": "python3",
   "processed_cases": 50
 }
