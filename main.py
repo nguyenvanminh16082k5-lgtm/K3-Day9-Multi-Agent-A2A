@@ -1,10 +1,24 @@
 import json
+import unittest
 import argparse
 from pathlib import Path
 from collections import Counter
 from src.config import INPUT_DIR, OUTPUT_DIR, TRACE_FILE, METADATA_FILE
 from src.orchestrator import Orchestrator
 from src.writer import OutputWriter
+
+
+def run_golden_check() -> None:
+    """Runs automated acceptance tests on Golden Fixtures dataset."""
+    print("Running Golden Fixtures Pipeline Verification...")
+    loader = unittest.TestLoader()
+    suite = loader.loadTestsFromName("tests.test_golden")
+    runner = unittest.TextTestRunner(verbosity=2)
+    result = runner.run(suite)
+    if result.wasSuccessful():
+        print("\nGolden Fixtures Verification PASSED successfully!")
+    else:
+        print("\nGolden Fixtures Verification FAILED!")
 
 
 def run_pipeline(input_dir: Path = INPUT_DIR, limit: int = 0) -> None:
@@ -21,7 +35,7 @@ def run_pipeline(input_dir: Path = INPUT_DIR, limit: int = 0) -> None:
         return
 
     orchestrator = Orchestrator()
-    # Clear trace file before fresh run
+    # Clear trace file before fresh run to ensure trace log contains only latest run
     if TRACE_FILE.exists():
         TRACE_FILE.unlink()
 
@@ -54,6 +68,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Multi-Agent E-commerce Dispute Resolution CLI")
     parser.add_argument("--input", type=str, default=str(INPUT_DIR), help="Path to input JSON directory")
     parser.add_argument("--limit", type=int, default=0, help="Limit number of cases to process (0 for all)")
+    parser.add_argument("--check-golden", action="store_true", help="Run Golden Fixtures verification test suite")
     args = parser.parse_args()
 
-    run_pipeline(input_dir=Path(args.input), limit=args.limit)
+    if args.check_golden:
+        run_golden_check()
+    else:
+        run_pipeline(input_dir=Path(args.input), limit=args.limit)

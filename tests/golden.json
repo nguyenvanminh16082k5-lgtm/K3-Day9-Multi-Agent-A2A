@@ -10,12 +10,42 @@
     "policy_version": "EC_POLICY_V1"
   },
   {
+    "case_id": "EC_002",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Đơn hàng của tôi có dấu hiệu giao trễ. Hãy kiểm tra nguyên nhân và quyền lợi phù hợp.",
+      "claimed_order_id": "9673934335c09a87d0e3ecfca393c0bc"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_003",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Đơn hàng không được hoàn tất dù tôi đã thanh toán. Hãy kiểm tra và đề xuất xử lý.",
+      "claimed_order_id": "4020ff694e7edb666a4f9ee928a30cf1"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_004",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Tôi thấy đơn hàng có nhiều dòng thanh toán và lo rằng mình bị thu trùng. Hãy đối soát giúp tôi.",
+      "claimed_order_id": "fd28a6dfe413804d0b89b7c9abf5b1f3"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
     "case_id": "EC_005",
     "opened_at": "2018-10-18T00:00:00-03:00",
     "customer_request": {
       "language": "vi",
-      "message": "Đơn hàng của tôi không thể hoàn thành và bị không có sẵn.",
-      "claimed_order_id": "8e2463e765080070f0ed00f891508c3d"
+      "message": "Đơn hàng không được hoàn tất dù tôi đã thanh toán. Hãy kiểm tra và đề xuất xử lý.",
+      "claimed_order_id": "9a31fd9d697e9670777501f720773fd9"
     },
     "policy_version": "EC_POLICY_V1"
   },
@@ -24,8 +54,48 @@
     "opened_at": "2018-10-18T00:00:00-03:00",
     "customer_request": {
       "language": "vi",
-      "message": "Đơn hàng bị hủy nhưng đã thanh toán.",
-      "claimed_order_id": "1b9ec5b86307e51c89f5bc3235650edc"
+      "message": "Đơn hàng không được hoàn tất dù tôi đã thanh toán. Hãy kiểm tra và đề xuất xử lý.",
+      "claimed_order_id": "2c0032906c603dcc21cd954828fa77d0"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_009",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Tôi cho rằng đơn hàng được giao trễ. Hãy kiểm tra nguyên nhân và quyền lợi phù hợp.",
+      "claimed_order_id": "3aaee056441dcae251f360b1c71a7279"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_025",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Tôi thấy đơn hàng có nhiều dòng thanh toán và lo rằng mình bị thu trùng. Hãy đối soát giúp tôi.",
+      "claimed_order_id": "9f3f4cbbdb4460fbf5b00c50c007c08a"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_033",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Đơn hàng của tôi có dấu hiệu giao trễ. Hãy kiểm tra nguyên nhân và quyền lợi phù hợp.",
+      "claimed_order_id": "071852084df002d99d1460e4ec2419ec"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_037",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Đơn hàng của tôi có dấu hiệu giao trễ. Hãy kiểm tra nguyên nhân và quyền lợi phù hợp.",
+      "claimed_order_id": "b3e0c037fa9b47e4465d6cfcfc04d026"
     },
     "policy_version": "EC_POLICY_V1"
   }
