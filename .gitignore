@@ -1,2 +1,9 @@
 AGENTS.md
 GEMINI.md
+
+.env
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+logging/trace.debug.jsonl

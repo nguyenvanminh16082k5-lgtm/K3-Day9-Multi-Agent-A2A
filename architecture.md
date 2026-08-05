@@ -312,10 +312,42 @@ python -m src.verifier --distribution output/
 
 Tiêu chí chấp nhận trước khi nộp:
 
-- [ ] `output/` có đúng 50 file `EC_001.json` … `EC_050.json`, không có file lạ
-- [ ] 10/10 case golden khớp kết quả verify thủ công
-- [ ] Phân bố primary issue gần 8/8/8/8/9/9
-- [ ] Verifier báo 0 defect còn tồn đọng
-- [ ] `trace.jsonl` là lượt chạy mới nhất, có đủ 50 `trace_id`
-- [ ] `metadata.json` khai báo đúng model đang chạy trong code
-- [ ] `.env` không có trong git
+- [x] `output/` có đúng 50 file `EC_001.json` … `EC_050.json`, không có file lạ
+- [ ] 10/10 case golden khớp kết quả verify thủ công (bỏ qua ở bản triển khai này, xem §11)
+- [x] Phân bố primary issue gần 8/8/8/8/9/9 (khớp chính xác 8/8/8/8/9/9)
+- [x] Verifier báo 0 defect còn tồn đọng
+- [x] `trace.jsonl` là lượt chạy mới nhất, có đủ 50 `trace_id`
+- [x] `metadata.json` khai báo đúng model đang chạy trong code
+- [x] `.env` không có trong git
+
+## 11. Ghi chú triển khai (thực tế so với thiết kế)
+
+Bản triển khai thực tế giữ nguyên toàn bộ kiến trúc ở trên, với hai tinh
+chỉnh ở tầng thực thi vì dùng lệnh gọi LLM single-shot (không dùng vòng
+lặp tool-calling nhiều lượt):
+
+1. **Không agent LLM nào từng thấy hoặc trả về một chuỗi ID.** Mọi field
+   trong prompt của agent chỉ là boolean/số đếm/ngày tháng đã tính sẵn
+   (`n_items`, `handoff_breach`, `is_late`, `item_total_brl`, …) — không
+   có `order_id`/`seller_id` nào lọt vào ngữ cảnh của LLM. `evidence_ids`
+   và `affected_entities` được `writer.py` dựng thẳng từ `CaseFacts`/
+   `Ruling` qua `build_evidence_id`, không đi qua LLM. Đây là cách hiện
+   thực hoá nghiêm ngặt hơn nguyên tắc "agent không bao giờ tự gõ ID" ở
+   §1, vì loại bỏ hoàn toàn khả năng transcription-error thay vì chỉ dựa
+   vào Verifier bắt lỗi sau đó.
+2. **`apply_policy_v1` chạy một lần, bằng code, trước mọi lệnh gọi LLM**,
+   sinh ra `Ruling` được đưa vào ngữ cảnh của Adjudicator dưới dạng
+   `ruling_skeleton` (chỉ để tham khảo, không phải để tính lại). Việc
+   Adjudicator "gọi apply_policy_v1" ở §3 được hiện thực bằng cách
+   orchestrator gọi hàm này trước, thay vì để LLM chủ động invoke nó giữa
+   hội thoại — vì pipeline không dùng multi-turn tool-calling. Phán quyết
+   thật sự duy nhất của Adjudicator LLM là `confidence` (trường được chấm
+   điểm 20%, gộp với `primary_issue`) và cờ `has_conflict`.
+
+Kết quả kiểm chứng trên 50 case chính thức: phân bố `primary_issue` khớp
+chính xác 8/8/8/8/9/9, toàn bộ case trap đã biết (EC_033/034/037/044,
+EC_005/011/013/019/024/027/028/036, EC_008, EC_025/029) đều được phân
+loại/khấu trừ đúng như phân tích ở §6, `validate_output.py` báo PASS toàn
+bộ. Golden fixture 10 case bị bỏ qua theo quyết định của nhóm (ưu tiên
+chạy thẳng 50 case thật và xác minh bằng `validate_output.py` độc lập
+thay vì bộ test tay riêng).
