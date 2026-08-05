@@ -12,6 +12,8 @@ Business Rules (in priority order):
 
 from typing import Optional, List, Dict, Any
 
+import pandas as pd
+
 from agents.order_seller_agent import OrderData
 from agents.payment_agent import PaymentData
 from agents.delivery_agent import DeliveryAnalysis
@@ -152,7 +154,9 @@ class PolicyAgent:
             f"payment_count={payment_data.payment_count}, "
             f"payment_matches={payment_data.payment_matches_order}"
         )
-        data_completeness = 1.0 if order_data.order_found and delivery_data.can_analyze else 0.85
+        data_completeness = self._data_completeness(
+            result.primary_issue, order_data, payment_data, delivery_data
+        )
         result.confidence = self.llm_client.get_confidence(
             result.primary_issue, evidence_summary, data_completeness
         )
@@ -167,6 +171,42 @@ class PolicyAgent:
         )
 
         return result
+
+    def _data_completeness(
+        self,
+        primary_issue: str,
+        order_data: OrderData,
+        payment_data: PaymentData,
+        delivery_data: DeliveryAnalysis,
+    ) -> float:
+        """
+        Completeness is judged only on the fields the matched rule actually reads.
+
+        A canceled/unavailable order never carries delivery timestamps, so the
+        delivery agent cannot analyze it - that is expected, not missing data.
+        """
+        if not order_data.order_found:
+            return 0.5
+
+        if primary_issue in ("canceled_order_paid", "unavailable_order_paid"):
+            # Needs order_status + payment rows only.
+            return 1.0 if payment_data.payment_count > 0 else 0.85
+
+        if primary_issue in ("late_delivery_seller", "late_delivery_logistics"):
+            # Needs both delivery timestamps; seller verdict needs the carrier date.
+            if not delivery_data.can_analyze:
+                return 0.85
+            if pd.isna(delivery_data.delivered_carrier_date) or not order_data.has_items:
+                return 0.9
+            return 1.0
+
+        # valid_split_payment / unsupported_late_claim: reconciliation over
+        # payment rows and item rows, plus the on-time delivery check.
+        if payment_data.payment_count == 0:
+            return 0.85
+        if primary_issue == "unsupported_late_claim" and not delivery_data.can_analyze:
+            return 0.85
+        return 1.0
 
     def _build_evidence(
         self,

@@ -15,6 +15,9 @@ from typing import Optional
 LLM_MODEL_NAME = "llama-3.1-8b-instant"
 LLM_PARAMETER_SIZE = "8B"
 
+# The LLM may only adjust the rule-based confidence by this much.
+LLM_CONFIDENCE_TOLERANCE = 0.05
+
 
 class LLMClient:
     """Wrapper for LLM API calls. Falls back to deterministic if no API configured."""
@@ -113,7 +116,19 @@ Respond with ONLY a JSON object: {{"confidence": <float>}}"""
             content = response.choices[0].message.content.strip()
             result = json.loads(content)
             confidence = float(result.get("confidence", 0.9))
-            return round(max(0.0, min(1.0, confidence)), 2)
+            confidence = max(0.0, min(1.0, confidence))
+
+            # Guard rail: the rules are deterministic, so the LLM may only nudge
+            # the baseline within +/- LLM_CONFIDENCE_TOLERANCE. Anything further
+            # out means the model is guessing - keep the rule-based value.
+            baseline = self._deterministic_confidence(primary_issue, data_completeness)
+            if abs(confidence - baseline) > LLM_CONFIDENCE_TOLERANCE:
+                print(
+                    f"[LLMClient] LLM confidence {confidence:.2f} out of tolerance "
+                    f"around baseline {baseline:.2f}, clamping"
+                )
+                confidence = baseline
+            return round(confidence, 2)
         except Exception as e:
             print(f"[LLMClient] LLM call failed: {e}, using deterministic fallback")
             return self._deterministic_confidence(primary_issue, data_completeness)
