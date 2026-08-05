@@ -16,8 +16,9 @@ class TestProvidersLayer(unittest.TestCase):
         self.assertIsInstance(intake_provider, OpenAIProvider)
         self.assertEqual(intake_provider.model_name, "gpt-4o-mini")
 
-        self.assertIsInstance(logistics_provider, OpenRouterProvider)
+        self.assertIsInstance(logistics_provider, GroqProvider)
         self.assertEqual(logistics_provider.model_name, "meta-llama/llama-3.2-3b-instruct")
+
 
     def test_provider_fallback_execution(self):
         """Tests structured fallback data parsing when API key is unconfigured."""
