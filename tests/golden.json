@@ -1,0 +1,32 @@
+[
+  {
+    "case_id": "EC_001",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Tôi cho rằng đơn hàng được giao trễ. Hãy kiểm tra nguyên nhân và quyền lợi phù hợp.",
+      "claimed_order_id": "e2a03ccf5ea816036608b2d8c3ab8e60"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_005",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Đơn hàng của tôi không thể hoàn thành và bị không có sẵn.",
+      "claimed_order_id": "8e2463e765080070f0ed00f891508c3d"
+    },
+    "policy_version": "EC_POLICY_V1"
+  },
+  {
+    "case_id": "EC_008",
+    "opened_at": "2018-10-18T00:00:00-03:00",
+    "customer_request": {
+      "language": "vi",
+      "message": "Đơn hàng bị hủy nhưng đã thanh toán.",
+      "claimed_order_id": "1b9ec5b86307e51c89f5bc3235650edc"
+    },
+    "policy_version": "EC_POLICY_V1"
+  }
+]

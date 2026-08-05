@@ -1,0 +1,7 @@
+{
+  "model": "gemini-2.5-flash",
+  "parameter_size": "<=10B",
+  "framework": "Custom-MultiAgent-A2A",
+  "runtime": "python3",
+  "processed_cases": 50
+}

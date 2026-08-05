@@ -1,2 +1,5 @@
 AGENTS.md
 GEMINI.md
+.env
+__pycache__/
+*.pyc
