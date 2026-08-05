@@ -106,13 +106,13 @@ def apply_policy_v1(order_id: str) -> Dict[str, Any]:
         actions = [ResolutionAction.REJECT_LATE_REFUND]
         responsible = []
 
-    # Build evidence IDs
+    # Build evidence IDs dynamically across all available entities
     evidences = [build_evidence_id("order", order_id=order_id)]
-    for item in items[:2]:
+    for item in items:
         evidences.append(build_evidence_id("item", order_id=order_id, order_item_id=item["order_item_id"]))
-    for pay in payments[:2]:
+    for pay in payments:
         evidences.append(build_evidence_id("payment", order_id=order_id, payment_sequential=pay["payment_sequential"]))
-    for seller in seller_ids[:2]:
+    for seller in seller_ids:
         evidences.append(build_evidence_id("seller", seller_id=seller))
     evidences.append(build_evidence_id("policy", root_cause_code=cause.value))
 

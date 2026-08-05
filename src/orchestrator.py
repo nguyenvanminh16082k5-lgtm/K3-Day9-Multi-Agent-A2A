@@ -39,7 +39,7 @@ class Orchestrator:
             "resolution_actions": [a.value if hasattr(a, 'value') else a for a in ruling.resolution_actions]
         }
 
-    def process_case(self, input_case: Dict[str, Any]) -> Dict[str, Any]:
+    def process_case(self, input_case: Dict[str, Any], save_output: bool = True) -> Dict[str, Any]:
         case_id = input_case["case_id"]
         logger = TraceLogger(trace_id=case_id)
 
@@ -109,8 +109,9 @@ class Orchestrator:
                 payload=case_output
             )
 
-        # 5. Save Case Output & Traces
-        OutputWriter.save_case_output(case_id, case_output)
-        OutputWriter.write_traces(logger.get_traces())
+        # 5. Save Case Output & Traces if save_output is True
+        if save_output:
+            OutputWriter.save_case_output(case_id, case_output)
+            OutputWriter.write_traces(logger.get_traces())
 
         return case_output

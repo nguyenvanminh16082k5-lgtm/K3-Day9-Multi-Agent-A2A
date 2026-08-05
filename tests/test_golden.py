@@ -23,7 +23,7 @@ class TestGoldenFixturesAndPipeline(unittest.TestCase):
 
         for case in golden_cases:
             case_id = case["case_id"]
-            output = self.orchestrator.process_case(case)
+            output = self.orchestrator.process_case(case, save_output=False)
             
             # Verify Output Schema & Rules via Verifier
             report = self.verifier.verify(output)
