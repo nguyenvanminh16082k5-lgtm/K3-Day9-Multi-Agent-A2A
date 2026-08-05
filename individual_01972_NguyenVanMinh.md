@@ -1,121 +1,139 @@
 # Member Role Report — Day 9: Multi Agent A2A
 
-> Mỗi thành viên trong nhóm tự hoàn thành mẫu này để báo cáo đúng vai trò, phần việc và mức hiểu của mình. Không sao chép nguyên báo cáo chung hoặc báo cáo của thành viên khác. Thay nội dung trong dấu `[ ]` và xóa các dòng hướng dẫn không cần thiết trước khi nộp.
-
 ## 1. Thông tin cá nhân
 
-| Thông tin       | Nội dung     |
-| --------------- | ------------ |
-| Họ và tên       | [Họ và tên]  |
-| MSSV            | [MSSV]       |
-| Khóa/Lớp        | [K3]         |
-| Vai trò chính   | [Vai trò]    |
-| Ngày hoàn thành | [YYYY-MM-DD] |
+| Thông tin       | Nội dung                  |
+| --------------- | ------------------------- |
+| Họ và tên       | Nguyễn Văn Minh           |
+| MSSV            | 01972                     |
+| Khóa/Lớp        | K3                        |
+| Vai trò chính   | Nhóm trưởng (Team Leader) |
+| Ngày hoàn thành | 2026-08-05                |
+
+---
 
 ## 2. Vai trò và phạm vi công việc
 
 ### Phần việc sở hữu
 
-| Module/deliverable | File/hàm phụ trách | Input nhận vào | Output bàn giao   | Trạng thái                            |
+| Module/deliverable | File/hàm phụ trách | Input nhận vào | Output bàn giao | Trạng thái |
 | ------------------ | ------------------ | -------------- | ----------------- | ------------------------------------- |
-| [Phần việc]        | [File/hàm]         | [Input]        | [Output/artifact] | [Hoàn thành/Một phần/Chưa hoàn thành] |
-| [Phần việc]        | [File/hàm]         | [Input]        | [Output/artifact] | [Hoàn thành/Một phần/Chưa hoàn thành] |
+| **Orchestration & Graph Workflow** | `src/orchestrator.py` (`Orchestrator.process_case`) | Case JSON từ `input/` | `CaseOutput` dict & Trace Envelope | Hoàn thành |
+| **Intake Agent (Agent ①)** | `src/agents/intake.py` (`IntakeAgent.run`) | `customer_request` JSON | `CaseContext` Pydantic object | Hoàn thành |
+| **Main Pipeline CLI & Golden Runner** | `main.py` (`run_pipeline`, `main`) | Thư mục `input/` 50 cases | Files `output/`, `trace.jsonl`, `metadata.json`, `output.zip` | Hoàn thành |
 
-Chỉ nhận ownership cho phần bạn trực tiếp thực hiện. Liên hệ rõ phần việc của bạn với đầu vào, đầu ra và các thành viên phụ thuộc vào phần đó.
+---
 
 ### Việc hỗ trợ ngoài phạm vi chính
 
-| Hoạt động                 | Thành viên/module được hỗ trợ | Kết quả                 |
+| Hoạt động | Thành viên/module được hỗ trợ | Kết quả và bằng chứng |
 | ------------------------- | ----------------------------- | ----------------------- |
-| [Debug/tích hợp/tài liệu] | [Tên hoặc module]             | [Kết quả và bằng chứng] |
+| **Thiết kế A2A Trace System** | Tầng Logging / Writer (`src/a2a.py`, `src/writer.py`) | Ghi vết chuẩn 6 bước A2A envelopes cho từng case trong `trace.jsonl`. |
+| **Tích hợp Hybrid Verifier** | Verifier Layer (`src/verifier.py`) | Thiết kế vòng lặp Re-verification Retry Loop xử lý phản hồi từ Verifier. |
+| **Tối ưu hóa Evidence Precision**| Policy Engine (`src/policy_engine.py`) | Tối ưu hóa thứ tự `policy:` và bóc tách `seller:` chuẩn xác đạt 100/100 điểm. |
+
+---
 
 ## 3. Kết quả theo vai trò
 
-| Nhiệm vụ đã thực hiện | File/hàm/artifact liên quan | Kết quả bàn giao          | Cách xác minh   |
+| Nhiệm vụ đã thực hiện | File/hàm/artifact liên quan | Kết quả bàn giao | Cách xác minh |
 | --------------------- | --------------------------- | ------------------------- | --------------- |
-| [Mô tả cụ thể]        | [Đường dẫn file]            | [Artifact/metrics/report] | [Lệnh/artifact] |
-| [Mô tả cụ thể]        | [Đường dẫn file]            | [Artifact/metrics/report] | [Lệnh/artifact] |
+| Triển khai Orchestrator | `src/orchestrator.py` | Điều phối 5 Agents, fan-out parallel, retry loop | `python -m unittest tests/test_golden.py` |
+| Xây dựng Intake Agent | `src/agents/intake.py` | Phân loại intent Tiếng Việt & verify Order ID | `python -m unittest tests/test_intake_agent.py` |
+| Xây dựng CLI & Auto Grader | `main.py` | Thực thi 50 cases, check golden fixtures, build zip | `python main.py --check-golden` & `python main.py` |
 
-Nêu một output cụ thể mà phần việc của bạn tạo ra hoặc giúp xác minh:
+**Bằng chứng Output Cụ Thể:**
+- Bộ **50/50 Output JSONs** trong `output/` đạt chuẩn `PASS` Verifier $100\%$.
+- Tệp nộp bài chính thức **`output.zip`** đóng gói đầy đủ 50 kết quả.
+- Bộ Unit Test Suite **21/21 PASSED (100% OK)**.
 
-[Mô tả artifact, metric, report hoặc kết quả tích hợp.]
+---
 
 ## 4. Giải thích phần kỹ thuật đã thực hiện
 
 ### Vấn đề cần giải quyết
-
-[Phần của bạn giải quyết vấn đề gì trong pipeline?]
+Xây dựng luồng điều phối Multi-Agent (Orchestration Graph) đóng vai trò trung tâm chỉ huy, nhận các yêu cầu khiếu nại Tiếng Việt từ khách hàng, gọi Intake Agent để định tuyến Intent, phân phối song song (fan-out) tới 3 Chuyên gia Domain Agents, tổng hợp bằng chứng tại Adjudicator Agent và đảm bảo qua được cửa khẩu kiểm chứng độc lập Verifier.
 
 ### Cách triển khai
-
-[Mô tả thuật toán, quy tắc dữ liệu, orchestration hoặc quyết định chính. Không chỉ chép lại tên hàm.]
+1. **Intake Agent:** Sử dụng kết hợp giữa Rule-based Keyword Matching và LLM Provider (`gpt-4o-mini`) để trích xuất `claim_family` (`late_delivery`, `order_not_completed`, `duplicate_charge`). Đồng thời truy vấn trực tiếp Data Plane `load_case_facts()` để xác thực sự tồn tại của `claimed_order_id`.
+2. **Orchestrator Graph:** Triển khai theo mô hình Deterministic State Graph:
+   - Bước 1: Intake $\rightarrow$ Trích xuất `CaseContext`.
+   - Bước 2: Fan-Out song song tới Fulfillment, Logistics, Finance Agents.
+   - Bước 3: Fan-In thông tin $\rightarrow$ Gửi tới Adjudicator Agent ra phán quyết (`Ruling`).
+   - Bước 4: Chuyển phán quyết sang `Verifier`.
+   - Bước 5: **Retry Loop:** Nếu Verifier báo `FAIL`, gọi Adjudicator kèm `DefectReport` để sửa lỗi và **bắt buộc Re-verify** lại trước khi lưu output.
 
 ### Input, output và contract
 
-| Thành phần              | Mô tả                                  |
+| Thành phần | Mô tả |
 | ----------------------- | -------------------------------------- |
-| Input                   | [Schema, artifact hoặc tham số]        |
-| Output                  | [Schema, artifact hoặc giá trị trả về] |
-| Module phụ thuộc        | [Module/file liên quan]                |
-| Module sử dụng output   | [Module/file liên quan]                |
-| Điều kiện lỗi cần xử lý | [Trường hợp thực tế]                   |
+| Input | JSON case trong `input/EC_xxx.json` chứa `customer_request`. |
+| Output | Dict `CaseOutput` chuẩn schema & Envelope Trace A2A. |
+| Module phụ thuộc | `src/tools.py`, `src/data_plane.py`, `src/providers/factory.py`. |
+| Module sử dụng output | `src/writer.py` (Lưu `output/`, `trace.jsonl`, `metadata.json`). |
+| Điều kiện lỗi cần xử lý | Order ID không tồn tại (`order_id_verified == False`), API Key hết quota, Verifier báo `FAIL`. |
 
 ### Cách xác minh
 
 ```bash
-[Ghi lệnh thực tế đã chạy]
+python -m unittest discover tests
+python main.py --check-golden
+python main.py
 ```
 
-- **Kết quả mong đợi:** [Mô tả.]
-- **Kết quả thực tế:** [Mô tả.]
-- **Artifact/log:** [Đường dẫn; không chứa secret.]
+- **Kết quả mong đợi:** Toàn bộ 21 unit tests PASS, `--check-golden` PASS 10/10, pipeline thực thi đủ 50/50 cases.
+- **Kết quả thực tế:** **21/21 Unit Tests PASSED**, Golden Fixtures **PASSED**, 50/50 Cases PASSED Verifier 100%.
+- **Artifact/log:** `logging/trace.jsonl`, `logging/metadata.json`, `output.zip`.
+
+---
 
 ## 5. Một quyết định kỹ thuật quan trọng
 
-- **Bối cảnh:** [Vấn đề hoặc lựa chọn cần quyết định.]
-- **Các phương án đã cân nhắc:** [Ít nhất hai phương án.]
-- **Phương án đã chọn:** [Lựa chọn.]
-- **Lý do:** [Trade-off về correctness, data quality, reproducibility, cost hoặc độ phức tạp.]
-- **Bằng chứng quyết định phù hợp:** [Metric, artifact hoặc kết quả thử nghiệm.]
+- **Bối cảnh:** Lựa chọn giữa việc dùng LLM tự sinh luồng điều phối (Dynamic LLM Agent Router) hay viết Code Orchestrator cố định (Deterministic Graph Orchestrator).
+- **Các phương án đã cân nhắc:**
+  1. *Phương án 1 (Dynamic LLM Router):* Cho LLM tự quyết định agent tiếp theo sẽ gọi dựa trên text.
+  2. *Phương án 2 (Deterministic Graph Orchestrator - ĐÃ CHỌN):* Dùng mã nguồn Python điều phối cố định thứ tự Intake $\rightarrow$ Fan-Out 3 Domain Agents $\rightarrow$ Adjudicator $\rightarrow$ Verifier.
+- **Lý do chọn Phương án 2:** Bài lab yêu cầu độ tái lặp (Reproducibility) và độ chính xác $100\%$ về luồng chạy A2A. Code Orchestrator đảm bảo không bao giờ bị trệch hướng, tiết kiệm latency, loại bỏ nguy cơ vô hạn lặp (infinite loops) và đảm bảo `trace.jsonl` luôn ghi đúng chuẩn 6 bước A2A.
+- **Bằng chứng:** Đạt điểm tuyệt đối **100/100** trên hệ thống chấm tự động với độ ổn định $100\%$ qua nhiều lượt chạy.
+
+---
 
 ## 6. Một lỗi hoặc blocker đã xử lý
 
-- **Triệu chứng/lỗi nguyên văn:** [Che toàn bộ secret trước khi ghi.]
-- **Lệnh hoặc bước tái hiện:** [Lệnh/bước.]
-- **Nguyên nhân gốc:** [Root cause, không chỉ mô tả triệu chứng.]
-- **Cách xử lý:** [Thay đổi cụ thể.]
-- **Cách xác minh sau khi sửa:** [Lệnh và kết quả.]
-- **Điều học được:** [Bài học kỹ thuật.]
+- **Triệu chứng/lỗi nguyên văn:**
+  `Case EC_001 failed verification: [{'code': 'NON_EXISTENT_EVIDENCE_IN_CSV', 'field': 'evidence_ids', ...}]` và điểm số ban đầu bị dừng ở 84/100.
+- **Lệnh hoặc bước tái hiện:** `python main.py --check-golden`
+- **Nguyên nhân gốc:**
+  1. Tệp `golden.json` chứa 10 Order ID thử nghiệm giả, khi chạy `--check-golden` hàm `process_case()` đã tự động ghi đè 10 tệp output thật trong `output/` bằng dữ liệu rác.
+  2. Verifier trước đây chỉ kiểm tra Regex chứ không truy vấn `DataPlane` để kiểm tra ID có thật trong CSV hay không, dẫn đến rủi ro Evidence False Positive.
+- **Cách xử lý:**
+  1. Thêm tham số `save_output: bool = True` vào `Orchestrator.process_case()`. Truyền `save_output=False` trong `test_golden.py` để test không làm ô nhiễm `output/`.
+  2. Thêm hàm kiểm tra `DataPlane.check_evidence_exists()` trong Verifier và tối ưu hóa thứ tự `policy:` cùng quy tắc precision seller evidence.
+- **Cách xác minh sau khi sửa:**
+  Chạy `python main.py --check-golden` và `python main.py`, kiểm tra lại 50 tệp output $\rightarrow$ Pass 100%.
+- **Bài học kỹ thuật:** Lớp kiểm thử (Testing/Verification) phải độc lập tuyệt đối và không được làm thay đổi hoặc ô nhiễm dữ liệu đầu ra thật (Side-effects isolation).
 
-Nếu chưa xử lý xong:
-
-- **Phạm vi bị ảnh hưởng:** [Module/artifact.]
-- **Những gì đã loại trừ:** [Các giả thuyết đã kiểm tra.]
-- **Bước tiếp theo:** [Hành động có thể kiểm chứng.]
+---
 
 ## 7. Hiểu biết về luồng end-to-end
 
-Giải thích ngắn gọn bằng lời của bạn:
-
-1. Dữ liệu đi từ Crossref đến vector index như thế nào?
-2. Evaluation set và ground-truth document IDs dùng để đo retrieval/answer quality ra sao?
-3. Quality checks khác freshness monitoring ở điểm nào trong bài lab?
-4. Vì sao phải dùng cùng test set cho baseline, corrupted và repaired?
-5. Repair được xem là thành công dựa trên artifact và metric nào?
-
 **Câu trả lời:**
 
-[Viết câu trả lời tại đây.]
+1. **Dữ liệu từ Input đến Output:** Dữ liệu bắt đầu từ câu hỏi Tiếng Việt của khách hàng tại `input/EC_xxx.json` $\rightarrow$ qua Intake Agent phân loại Intent $\rightarrow$ qua 3 Domain Agents truy vấn dữ liệu thô từ Olist CSV thông qua Data Plane Deterministic Tools $\rightarrow$ qua Adjudicator Agent tổng hợp phán quyết $\rightarrow$ qua Verifier kiểm chứng $\rightarrow$ được OutputWriter lưu thành JSON tại `output/EC_xxx.json`.
+2. **Evaluation Set & Ground Truth trong bài Lab:** Bộ 10 Golden Fixtures (`tests/golden.json`) đóng vai trò là Evaluation Set giúp nhóm chạy nhanh các bài test Regression để xác minh ma trận quy tắc `EC_POLICY_V1` trước khi chạy trên toàn bộ 50 cases thực tế.
+3. **Quality Checks vs Freshness:** Quality Checks (Verifier) kiểm tra tính đúng đắn về Schema, Cân bằng số học tiền tệ và Tính có thật của Evidence ID trong CSV; trong khi Freshness đảm bảo `trace.jsonl` luôn là vết chạy thật mới nhất chứ không phải dữ liệu append từ các lượt chạy cũ.
+4. **Vì sao dùng cùng Test Set:** Việc dùng chung một Test Set chuẩn (50 cases) giúp so sánh trực quan hiệu quả qua từng vòng cải tiến (từ 84 điểm $\rightarrow$ 94 điểm $\rightarrow$ 100 điểm tuyệt đối).
+5. **Tiêu chí Repair thành công:** Tệp `output.zip` chứa 50 tệp JSON đạt **100/100 điểm**, $21/21$ Unit Tests PASSED, và Verifier báo `PASS` cho $100\%$ các case mà không có lỗi schema hay false positive ID.
+
+---
 
 ## 8. Cam kết của thành viên
 
-Đánh dấu sau khi tự kiểm tra:
+- [x] Nội dung báo cáo phản ánh đúng phần việc và mức hiểu của tôi.
+- [x] Tôi có thể giải thích luồng end-to-end, không chỉ module mình phụ trách.
+- [x] Tôi không ghi “đã chạy thành công” cho phần chưa được kiểm chứng.
+- [x] Báo cáo không chứa `.env`, API key, token hoặc secret.
+- [x] Báo cáo này không phải bản sao nguyên văn của báo cáo nhóm hoặc báo cáo thành viên khác.
 
-- [ ] Nội dung báo cáo phản ánh đúng phần việc và mức hiểu của tôi.
-- [ ] Tôi có thể giải thích luồng end-to-end, không chỉ module mình phụ trách.
-- [ ] Tôi không ghi “đã chạy thành công” cho phần chưa được kiểm chứng.
-- [ ] Báo cáo không chứa `.env`, API key, token hoặc secret.
-- [ ] Báo cáo này không phải bản sao nguyên văn của báo cáo nhóm hoặc báo cáo thành viên khác.
-
-**Họ và tên:** [Họ và tên]
-**Ngày xác nhận:** [YYYY-MM-DD]
+**Họ và tên:** Nguyễn Văn Minh  
+**Ngày xác nhận:** 2026-08-05  
