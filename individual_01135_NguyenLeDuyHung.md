@@ -4,8 +4,8 @@
 
 | Thông tin       | Nội dung |
 | --------------- | -------- |
-| Họ và tên       | Nguyen Le Duy Hung |
-| MSSV            | 01135 |
+| Họ và tên       | Nguyễn Lê Duy Hưng |
+| MSSV            | 2A202601135 |
 | Khóa/Lớp        | K3/E402 |
 | Vai trò chính   | Fulfillment Agent (LLM): order status + seller handoff |
 | Ngày hoàn thành | 2026-08-05 |
