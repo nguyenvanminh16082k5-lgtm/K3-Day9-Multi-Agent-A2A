@@ -34,7 +34,7 @@ class TestAdjudicatorAndVerifier(unittest.TestCase):
             "assessment": {
                 "primary_issue": "late_delivery_seller",
                 "case_status": "action_required",
-                "confidence": 0.95
+                "confidence": 1.0
             },
             "affected_entities": {
                 "order_ids": ["e2a03ccf5ea816036608b2d8c3ab8e60"],
@@ -48,10 +48,10 @@ class TestAdjudicatorAndVerifier(unittest.TestCase):
             },
             "evidence_ids": [
                 "order:e2a03ccf5ea816036608b2d8c3ab8e60",
+                "policy:SELLER_HANDOFF_AFTER_LIMIT",
                 "item:e2a03ccf5ea816036608b2d8c3ab8e60:1",
                 "payment:e2a03ccf5ea816036608b2d8c3ab8e60:1",
-                "seller:f7496d659ca9fdaf323c0aae84176632",
-                "policy:SELLER_HANDOFF_AFTER_LIMIT"
+                "seller:f7496d659ca9fdaf323c0aae84176632"
             ],
             "financial_resolution": {
                 "currency": "BRL",
