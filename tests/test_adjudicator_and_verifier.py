@@ -55,11 +55,12 @@ class TestAdjudicatorAndVerifier(unittest.TestCase):
             ],
             "financial_resolution": {
                 "currency": "BRL",
-                "item_total_brl": 100.0,
-                "freight_total_brl": 15.0,
-                "payment_total_brl": 115.0,
-                "recommended_refund_brl": 15.0
+                "item_total_brl": 119.9,
+                "freight_total_brl": 12.04,
+                "payment_total_brl": 131.94,
+                "recommended_refund_brl": 12.04
             },
+
             "resolution_actions": ["refund_freight"]
         }
         report = self.verifier.verify(valid_ruling)

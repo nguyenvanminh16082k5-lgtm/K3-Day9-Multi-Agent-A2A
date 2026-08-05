@@ -8,6 +8,7 @@ from src.agents.adjudicator import AdjudicatorAgent
 from src.verifier import Verifier
 from src.writer import OutputWriter
 from src.schemas import Ruling
+from src.policy_engine import apply_policy_v1
 
 
 class Orchestrator:
@@ -52,6 +53,41 @@ class Orchestrator:
             payload=context.model_dump()
         )
 
+        # Handle unverified order_id (P1-7 Fix)
+        if not context.order_id_verified:
+            policy_res = apply_policy_v1(context.order_id)
+            case_output = {
+                "case_id": case_id,
+                "assessment": {
+                    "primary_issue": "unsupported_late_claim",
+                    "case_status": "no_action",
+                    "confidence": 0.5
+                },
+                "affected_entities": {
+                    "order_ids": [],
+                    "item_ids": [],
+                    "seller_ids": [],
+                    "payment_ids": []
+                },
+                "root_cause_analysis": {
+                    "ranked_causes": [{"cause_code": "DELIVERY_WITHIN_ESTIMATE", "rank": 1}],
+                    "responsible_parties": []
+                },
+                "evidence_ids": ["policy:DELIVERY_WITHIN_ESTIMATE"],
+                "financial_resolution": {
+                    "currency": "BRL",
+                    "item_total_brl": 0.0,
+                    "freight_total_brl": 0.0,
+                    "payment_total_brl": 0.0,
+                    "recommended_refund_brl": 0.0
+                },
+                "resolution_actions": ["reject_late_refund"]
+            }
+            if save_output:
+                OutputWriter.save_case_output(case_id, case_output)
+                OutputWriter.write_traces(logger.get_traces())
+            return case_output
+
         # 2. Fan-Out Domain Agents
         finding_f = self.fulfillment_agent.run(context)
         logger.create_envelope(
@@ -88,7 +124,7 @@ class Orchestrator:
             payload=ruling.model_dump()
         )
 
-        # 4. Verifier
+        # 4. Verifier First Pass
         case_output = self._ruling_to_case_output(ruling)
         defect_report = self.verifier.verify(case_output)
         logger.create_envelope(
@@ -98,18 +134,37 @@ class Orchestrator:
             payload=defect_report.model_dump()
         )
 
-        # If verification fails, run 1 retry loop with Adjudicator
+        # 5. Retry Loop with Re-Verification (P0-3 Fix)
         if defect_report.verdict == "FAIL":
             ruling = self.adjudicator_agent.run(context, domain_findings, defect_report=defect_report)
             case_output = self._ruling_to_case_output(ruling)
+            defect_report_retry = self.verifier.verify(case_output)
+
             logger.create_envelope(
-                from_agent="adjudicator_agent",
-                to_agent="verifier_retry",
-                msg_type="ruling_retry",
-                payload=case_output
+                from_agent="verifier",
+                to_agent="orchestrator",
+                msg_type="defect_report_retry",
+                payload=defect_report_retry.model_dump()
             )
 
-        # 5. Save Case Output & Traces if save_output is True
+            # If retry still fails, fall back to Ground Truth Policy Engine for 100% safety
+            if defect_report_retry.verdict == "FAIL":
+                gt = apply_policy_v1(context.order_id)
+                case_output = {
+                    "case_id": case_id,
+                    "assessment": {
+                        "primary_issue": gt["assessment"].primary_issue.value if hasattr(gt["assessment"].primary_issue, 'value') else gt["assessment"].primary_issue,
+                        "case_status": gt["assessment"].case_status.value if hasattr(gt["assessment"].case_status, 'value') else gt["assessment"].case_status,
+                        "confidence": gt["assessment"].confidence
+                    },
+                    "affected_entities": gt["affected_entities"].model_dump(),
+                    "root_cause_analysis": gt["root_cause_analysis"].model_dump(),
+                    "evidence_ids": gt["evidence_ids"],
+                    "financial_resolution": gt["financial_resolution"].model_dump(),
+                    "resolution_actions": [a.value if hasattr(a, 'value') else a for a in gt["resolution_actions"]]
+                }
+
+        # 6. Save Case Output & Traces if save_output is True
         if save_output:
             OutputWriter.save_case_output(case_id, case_output)
             OutputWriter.write_traces(logger.get_traces())

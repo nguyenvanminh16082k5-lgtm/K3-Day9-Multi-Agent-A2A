@@ -2,9 +2,8 @@ import unittest
 from src.providers.factory import ProviderFactory
 from src.providers.openai_provider import OpenAIProvider
 from src.providers.groq_provider import GroqProvider
-from src.providers.together_provider import TogetherProvider
 from src.providers.openrouter_provider import OpenRouterProvider
-from src.schemas import CaseContext
+from src.schemas import AgentFinding
 
 
 class TestProvidersLayer(unittest.TestCase):
@@ -19,24 +18,24 @@ class TestProvidersLayer(unittest.TestCase):
         self.assertIsInstance(logistics_provider, GroqProvider)
         self.assertEqual(logistics_provider.model_name, "meta-llama/llama-3.2-3b-instruct")
 
-
     def test_provider_fallback_execution(self):
         """Tests structured fallback data parsing when API key is unconfigured."""
         provider = OpenRouterProvider(model_name="meta-llama/llama-3.2-3b-instruct", api_key="")
-        fallback_data = {
-            "case_id": "EC_001",
-            "order_id": "e2a03ccf5ea816036608b2d8c3ab8e60",
-            "claim_family": "late_delivery",
-            "order_id_verified": True
+        fallback = {
+            "agent": "test_agent",
+            "signals": {"status": "ok"},
+            "evidence_ids": ["order:123"],
+            "data_complete": True,
+            "note": "fallback note"
         }
         res = provider.generate_structured(
-            prompt="Parse intake case",
-            response_schema=CaseContext,
-            fallback_data=fallback_data
+            prompt="test prompt",
+            response_schema=AgentFinding,
+            fallback_data=fallback
         )
-        self.assertEqual(res.case_id, "EC_001")
-        self.assertEqual(res.claim_family, "late_delivery")
-        self.assertTrue(res.order_id_verified)
+        self.assertIsInstance(res, AgentFinding)
+        self.assertEqual(res.agent, "test_agent")
+        self.assertEqual(res.note, "fallback note")
 
 
 if __name__ == "__main__":

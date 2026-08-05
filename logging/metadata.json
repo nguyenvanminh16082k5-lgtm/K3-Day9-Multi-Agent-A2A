@@ -1,5 +1,12 @@
 {
   "model": "gpt-4o-mini",
+  "agent_models": {
+    "intake_agent": "gpt-4o-mini",
+    "fulfillment_agent": "gpt-4o-mini",
+    "logistics_agent": "meta-llama/llama-3.2-3b-instruct",
+    "finance_agent": "gpt-4o-mini",
+    "adjudicator_agent": "gpt-4o-mini"
+  },
   "parameter_size": "<=10B",
   "framework": "Custom-MultiAgent-Heterogeneous-A2A",
   "runtime": "python3",

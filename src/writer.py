@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 from typing import Dict, Any, List
-from src.config import OUTPUT_DIR, TRACE_FILE, METADATA_FILE, MODEL_NAME, PARAM_SIZE, FRAMEWORK_NAME
+from src.config import OUTPUT_DIR, TRACE_FILE, METADATA_FILE, PARAM_SIZE, FRAMEWORK_NAME, AGENT_CONFIG
 
 
 class OutputWriter:
@@ -25,8 +25,10 @@ class OutputWriter:
 
     @staticmethod
     def update_metadata(total_cases: int = 50, metadata_file: Path = METADATA_FILE) -> Path:
+        agent_models = {agent: cfg["model"] for agent, cfg in AGENT_CONFIG.items()}
         metadata = {
-            "model": MODEL_NAME,
+            "model": agent_models.get("intake_agent", "gpt-4o-mini"),
+            "agent_models": agent_models,
             "parameter_size": PARAM_SIZE,
             "framework": FRAMEWORK_NAME,
             "runtime": "python3",

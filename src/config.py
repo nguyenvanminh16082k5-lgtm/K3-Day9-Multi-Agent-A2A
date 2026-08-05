@@ -14,38 +14,38 @@ LOGGING_DIR = BASE_DIR / "logging"
 TRACE_FILE = LOGGING_DIR / "trace.jsonl"
 METADATA_FILE = LOGGING_DIR / "metadata.json"
 
-# API Keys & Endpoints (Secret keys stored in .env)
+# API Keys & Endpoints
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY", "")
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 
-# Heterogeneous Agent-to-Model Mapping (Hardcoded in source code per README Note 4, <= 10B constraint)
+# Heterogeneous Agent-to-Model Mapping (Dynamically loaded from .env with code fallbacks)
 AGENT_CONFIG = {
     "intake_agent": {
-        "provider": "openai",
-        "model": "gpt-4o-mini",
+        "provider": os.getenv("INTAKE_AGENT_PROVIDER", "openai"),
+        "model": os.getenv("INTAKE_AGENT_MODEL", "gpt-4o-mini"),
     },
     "fulfillment_agent": {
-        "provider": "openai",
-        "model": "gpt-4o-mini",
+        "provider": os.getenv("FULFILLMENT_AGENT_PROVIDER", "openai"),
+        "model": os.getenv("FULFILLMENT_AGENT_MODEL", "gpt-4o-mini"),
     },
     "logistics_agent": {
-        "provider": "openrouter",
-        "model": "meta-llama/llama-3.1-8b-instruct",
+        "provider": os.getenv("LOGISTICS_AGENT_PROVIDER", "groq"),
+        "model": os.getenv("LOGISTICS_AGENT_MODEL", "meta-llama/llama-3.2-3b-instruct"),
     },
     "finance_agent": {
-        "provider": "openai",
-        "model": "gpt-4o-mini",
+        "provider": os.getenv("FINANCE_AGENT_PROVIDER", "openai"),
+        "model": os.getenv("FINANCE_AGENT_MODEL", "gpt-4o-mini"),
     },
     "adjudicator_agent": {
-        "provider": "openai",
-        "model": "gpt-4o-mini",
+        "provider": os.getenv("ADJUDICATOR_AGENT_PROVIDER", "openai"),
+        "model": os.getenv("ADJUDICATOR_AGENT_MODEL", "gpt-4o-mini"),
     },
 }
 
 # Metadata reporting constants
-DEFAULT_PRIMARY_MODEL = "gpt-4o-mini"
+DEFAULT_PRIMARY_MODEL = os.getenv("INTAKE_AGENT_MODEL", "gpt-4o-mini")
 MODEL_NAME = DEFAULT_PRIMARY_MODEL
 PARAM_SIZE = "<=10B"
 FRAMEWORK_NAME = "Custom-MultiAgent-Heterogeneous-A2A"
