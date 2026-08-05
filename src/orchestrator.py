@@ -7,6 +7,7 @@ from src.agents.finance import FinanceAgent
 from src.agents.adjudicator import AdjudicatorAgent
 from src.verifier import Verifier
 from src.writer import OutputWriter
+from src.schemas import Ruling
 
 
 class Orchestrator:
@@ -21,6 +22,22 @@ class Orchestrator:
         self.finance_agent = FinanceAgent()
         self.adjudicator_agent = AdjudicatorAgent()
         self.verifier = Verifier()
+
+    def _ruling_to_case_output(self, ruling: Ruling) -> Dict[str, Any]:
+        """Converts Ruling object into official CaseOutput schema dict."""
+        return {
+            "case_id": ruling.case_id,
+            "assessment": {
+                "primary_issue": ruling.primary_issue.value if hasattr(ruling.primary_issue, 'value') else ruling.primary_issue,
+                "case_status": ruling.case_status.value if hasattr(ruling.case_status, 'value') else ruling.case_status,
+                "confidence": ruling.confidence
+            },
+            "affected_entities": ruling.affected_entities.model_dump(),
+            "root_cause_analysis": ruling.root_cause_analysis.model_dump(),
+            "evidence_ids": ruling.evidence_ids,
+            "financial_resolution": ruling.financial_resolution.model_dump(),
+            "resolution_actions": [a.value if hasattr(a, 'value') else a for a in ruling.resolution_actions]
+        }
 
     def process_case(self, input_case: Dict[str, Any]) -> Dict[str, Any]:
         case_id = input_case["case_id"]
@@ -72,8 +89,8 @@ class Orchestrator:
         )
 
         # 4. Verifier
-        ruling_dict = ruling.model_dump()
-        defect_report = self.verifier.verify(ruling_dict)
+        case_output = self._ruling_to_case_output(ruling)
+        defect_report = self.verifier.verify(case_output)
         logger.create_envelope(
             from_agent="verifier",
             to_agent="orchestrator",
@@ -83,32 +100,16 @@ class Orchestrator:
 
         # If verification fails, run 1 retry loop with Adjudicator
         if defect_report.verdict == "FAIL":
-            ruling = self.adjudicator_agent.run(context, domain_findings)
-            ruling_dict = ruling.model_dump()
+            ruling = self.adjudicator_agent.run(context, domain_findings, defect_report=defect_report)
+            case_output = self._ruling_to_case_output(ruling)
             logger.create_envelope(
                 from_agent="adjudicator_agent",
                 to_agent="verifier_retry",
                 msg_type="ruling_retry",
-                payload=ruling_dict
+                payload=case_output
             )
 
-        # 5. Format Output JSON
-        case_output = {
-            "case_id": ruling.case_id,
-            "assessment": ruling.primary_issue.value if hasattr(ruling.primary_issue, 'value') else ruling.primary_issue,
-            "assessment": {
-                "primary_issue": ruling.primary_issue.value if hasattr(ruling.primary_issue, 'value') else ruling.primary_issue,
-                "case_status": ruling.case_status.value if hasattr(ruling.case_status, 'value') else ruling.case_status,
-                "confidence": ruling.confidence
-            },
-            "affected_entities": ruling.affected_entities.model_dump(),
-            "root_cause_analysis": ruling.root_cause_analysis.model_dump(),
-            "evidence_ids": ruling.evidence_ids,
-            "financial_resolution": ruling.financial_resolution.model_dump(),
-            "resolution_actions": [a.value if hasattr(a, 'value') else a for a in ruling.resolution_actions]
-        }
-
-        # 6. Save Case Output & Traces
+        # 5. Save Case Output & Traces
         OutputWriter.save_case_output(case_id, case_output)
         OutputWriter.write_traces(logger.get_traces())
 
