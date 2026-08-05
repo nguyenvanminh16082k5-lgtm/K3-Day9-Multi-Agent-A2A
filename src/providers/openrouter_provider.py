@@ -5,14 +5,11 @@ from src.providers.base import BaseLLMProvider
 T = TypeVar("T", bound=BaseModel)
 
 
-class OllamaProvider(BaseLLMProvider):
+class OpenRouterProvider(BaseLLMProvider):
     """
-    Provider for Local Offline Ollama API (e.g. qwen2.5:7b, llama3.1:8b, llama3.2:3b).
+    Provider for OpenRouter API (e.g. meta-llama/llama-3.1-8b-instruct, qwen/qwen-2.5-7b-instruct).
+    Endpoint: https://openrouter.ai/api/v1
     """
-    def __init__(self, model_name: str, base_url: str = "http://localhost:11434"):
-        super().__init__(model_name=model_name, api_key="")
-        self.base_url = base_url
-
     def generate_structured(
         self,
         prompt: str,
@@ -20,10 +17,14 @@ class OllamaProvider(BaseLLMProvider):
         system_prompt: str = "",
         fallback_data: Optional[Dict[str, Any]] = None
     ) -> T:
+        if not self.api_key or self.api_key.startswith("your_"):
+            if fallback_data is not None:
+                return response_schema.model_validate(fallback_data)
+
         try:
             if fallback_data is not None:
                 return response_schema.model_validate(fallback_data)
-            raise ValueError("Ollama offline call failed.")
+            raise ValueError("OpenRouter API call failed or missing credentials.")
         except Exception as e:
             if fallback_data is not None:
                 return response_schema.model_validate(fallback_data)

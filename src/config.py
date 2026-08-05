@@ -18,7 +18,7 @@ METADATA_FILE = LOGGING_DIR / "metadata.json"
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 TOGETHER_API_KEY = os.getenv("TOGETHER_API_KEY", "")
-OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
 
 # Heterogeneous Agent-to-Model Mapping (<= 10B Parameters constraint)
 AGENT_CONFIG = {
@@ -31,8 +31,8 @@ AGENT_CONFIG = {
         "model": os.getenv("FULFILLMENT_AGENT_MODEL", "gpt-4o-mini"),
     },
     "logistics_agent": {
-        "provider": os.getenv("LOGISTICS_AGENT_PROVIDER", "ollama"),
-        "model": os.getenv("LOGISTICS_AGENT_MODEL", "llama3.2:3b"),
+        "provider": os.getenv("LOGISTICS_AGENT_PROVIDER", "openrouter"),
+        "model": os.getenv("LOGISTICS_AGENT_MODEL", "meta-llama/llama-3.2-3b-instruct"),
     },
     "finance_agent": {
         "provider": os.getenv("FINANCE_AGENT_PROVIDER", "openai"),
@@ -49,7 +49,6 @@ DEFAULT_PRIMARY_MODEL = os.getenv("INTAKE_AGENT_MODEL", "gpt-4o-mini")
 MODEL_NAME = DEFAULT_PRIMARY_MODEL
 PARAM_SIZE = "<=10B"
 FRAMEWORK_NAME = "Custom-MultiAgent-Heterogeneous-A2A"
-
 
 # Ensure essential output directories exist
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
