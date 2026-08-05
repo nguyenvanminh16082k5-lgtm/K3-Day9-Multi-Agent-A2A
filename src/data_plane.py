@@ -19,6 +19,10 @@ class DataPlane:
         self.payments_df: pd.DataFrame = pd.DataFrame()
         self.sellers_df: pd.DataFrame = pd.DataFrame()
 
+        self.orders_map: Dict[str, Dict[str, Any]] = {}
+        self.items_map: Dict[str, List[Dict[str, Any]]] = {}
+        self.payments_map: Dict[str, List[Dict[str, Any]]] = {}
+
     @classmethod
     def get_instance(cls, data_dir: Path = DATA_DIR) -> "DataPlane":
         if cls._instance is None:
@@ -37,7 +41,6 @@ class DataPlane:
 
         if orders_path.exists():
             self.orders_df = pd.read_csv(orders_path)
-            # Parse datetime columns fully (YYYY-MM-DD HH:MM:SS)
             date_cols = [
                 "order_purchase_timestamp",
                 "order_approved_at",
@@ -49,13 +52,33 @@ class DataPlane:
                 if col in self.orders_df.columns:
                     self.orders_df[col] = pd.to_datetime(self.orders_df[col], errors="coerce")
 
+            for rec in self.orders_df.to_dict(orient="records"):
+                oid = rec.get("order_id")
+                if oid:
+                    self.orders_map[str(oid)] = rec
+
         if items_path.exists():
             self.items_df = pd.read_csv(items_path)
             if "shipping_limit_date" in self.items_df.columns:
                 self.items_df["shipping_limit_date"] = pd.to_datetime(self.items_df["shipping_limit_date"], errors="coerce")
 
+            for rec in self.items_df.to_dict(orient="records"):
+                oid = rec.get("order_id")
+                if oid:
+                    oid_str = str(oid)
+                    if oid_str not in self.items_map:
+                        self.items_map[oid_str] = []
+                    self.items_map[oid_str].append(rec)
+
         if payments_path.exists():
             self.payments_df = pd.read_csv(payments_path)
+            for rec in self.payments_df.to_dict(orient="records"):
+                oid = rec.get("order_id")
+                if oid:
+                    oid_str = str(oid)
+                    if oid_str not in self.payments_map:
+                        self.payments_map[oid_str] = []
+                    self.payments_map[oid_str].append(rec)
 
         if sellers_path.exists():
             self.sellers_df = pd.read_csv(sellers_path)
@@ -63,21 +86,11 @@ class DataPlane:
         self._loaded = True
 
     def get_order(self, order_id: str) -> Optional[Dict[str, Any]]:
-        if self.orders_df.empty or "order_id" not in self.orders_df.columns:
-            return None
-        res = self.orders_df[self.orders_df["order_id"] == order_id]
-        if res.empty:
-            return None
-        return res.iloc[0].to_dict()
+        return self.orders_map.get(order_id)
 
     def get_order_items(self, order_id: str) -> List[Dict[str, Any]]:
-        if self.items_df.empty or "order_id" not in self.items_df.columns:
-            return []
-        res = self.items_df[self.items_df["order_id"] == order_id]
-        return res.to_dict(orient="records")
+        return self.items_map.get(order_id, [])
 
     def get_order_payments(self, order_id: str) -> List[Dict[str, Any]]:
-        if self.payments_df.empty or "order_id" not in self.payments_df.columns:
-            return []
-        res = self.payments_df[self.payments_df["order_id"] == order_id]
-        return res.to_dict(orient="records")
+        return self.payments_map.get(order_id, [])
+
